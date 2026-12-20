@@ -1,63 +1,100 @@
-# cln-peer-inspect
+<div align="center">
 
-[فارسی (Persian Documentation)](README.fa.md)
+# ⚡ cln-peer-inspect
 
-A lightweight, local-only Bash tool for **Core Lightning (CLN)** operators to inspect Lightning Network nodes, decode **BOLT #9** feature bits, check local peer/channel status, detect chain extensions (including **BLAKE2b / XBT**), and estimate a node's implementation (**LND**, **CLN**, **Eclair**, **LDK**) without relying on third-party explorers.
+**Local-only Lightning node fingerprinting, BOLT #9 feature bit decoder, and client diversity scanner for Core Lightning (CLN).**
 
-## Features
+[![Release](https://img.shields.io/github/v/release/PersianLightning/cln-peer-inspect?color=orange&label=version)](https://github.com/PersianLightning/cln-peer-inspect/releases)
+[![Core Lightning](https://img.shields.io/badge/Core%20Lightning-CLN-f7931a)](https://github.com/ElementsProject/lightning)
+[![Bash](https://img.shields.io/badge/Bash-4.0%2B-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![License: MIT](https://img.shields.io/github/license/PersianLightning/cln-peer-inspect?color=blue)](LICENSE)
 
-- **100% Local & Private:** Queries only your own CLN node (`listnodes`, `listpeers`, `listpeerchannels`, `listchannels`)—no external APIs or web explorers.
-- **BOLT #9 & Custom Feature Bit Decoder:** Converts arbitrary-length hex feature fields into bit numbers and human-readable names (Mandatory vs. Optional) without 64-bit integer overflow.
-- **Heuristic Implementation Fingerprinting:** Estimates whether a node runs LND, CLN, Eclair, or LDK with weighted confidence percentages.
-- **Chain Detection:** Identifies `option_blake2b` (bit `512`/`513`) for BLAKE2b / XBT nodes alongside standard Bitcoin (SHA-256) nodes.
-- **Simultaneous Graph & Local Peer Check:** Shows both public gossip data and whether the node is currently connected or shares channels with you (works on unannounced/private peers too).
-- **Batch Client Diversity Scan:** Scans all your channel peers (`--channels`) or connected peers (`--peers`) and summarizes client diversity, Splicing support, and BOLT 12 readiness.
+🌐 **Languages:** **English** | [فارسی (Persian)](README.fa.md)
+
+</div>
+
+---
+
+## Overview
+
+The Lightning Network protocol (`BOLT #1` / `BOLT #7`) intentionally omits a `User-Agent` field. **`cln-peer-inspect`** helps **Core Lightning (CLN)** node operators inspect remote nodes before opening channels or audit existing peers—entirely from local node data, without leaking pubkeys to third-party explorers.
+
+### Key Capabilities
+
+- 🔒 **100% Local & Private:** Queries only your own CLN node (`listnodes`, `listpeers`, `listpeerchannels`, `listchannels`). Zero external API calls.
+- 🔍 **Full BOLT #9 & Fork Bit Decoder:** Decodes arbitrary-length hex feature bitfields (no 64-bit overflow) into numeric bits and human-readable names (`Req` vs. `Opt`).
+- 📊 **Weighted Implementation Fingerprinting:** Estimates whether a peer runs **LND**, **CLN**, **Eclair**, or **LDK** with confidence scoring.
+- ⛓️ **Chain Detection:** Identifies `option_blake2b` (bit `512`/`513`) for **BLAKE2b / XBT** nodes alongside standard **Bitcoin (SHA-256)** nodes.
+- 🤝 **Graph + Local Peer Awareness:** Reports both public gossip metadata and your live connection / shared channel status—even for private, unannounced peers.
+- 🌐 **Batch Client Diversity Audit:** Scans all channel peers (`--channels`) or connected peers (`--peers`) and summarizes client mix, **Splicing**, and **BOLT 12** readiness.
+
+---
 
 ## Requirements
 
-- **Bash** 4.0+
-- **jq** (`sudo apt install jq`)
-- **Core Lightning** (`lightning-cli`)
+| Dependency | Version / Notes |
+| :--- | :--- |
+| **Bash** | `4.0+` (standard on Ubuntu / Debian) |
+| **jq** | `sudo apt install jq` |
+| **Core Lightning** | Working `lightning-cli` access |
+
+---
 
 ## Installation
 
+Clone the repository and make the script executable:
+
 ```bash
-git clone [https://github.com/YOUR_USERNAME/cln-peer-inspect.git](https://github.com/YOUR_USERNAME/cln-peer-inspect.git)
+git clone [https://github.com/PersianLightning/cln-peer-inspect.git](https://github.com/PersianLightning/cln-peer-inspect.git)
 cd cln-peer-inspect
 chmod +x check-node.sh
 ```
 
-Optional — install globally to run from anywhere:
+**Optional — install globally** so you can run `check-node` from any directory:
 
 ```bash
 sudo ln -s "$PWD/check-node.sh" /usr/local/bin/check-node
 ```
 
-## Usage
+---
+
+## CLI Options
+
+| Flag / Argument | Description |
+| :--- | :--- |
+| `<NODE_PUBKEY>` | Analyze a single node (graph data + local peer/channel status) |
+| `-v`, `--verbose` | **Single mode:** decode every active feature bit by name<br>**Batch mode:** also print each peer's pubkey and bit list |
+| `-c`, `--channels` | Batch scan all peers with whom you currently have channels |
+| `-p`, `--peers` | Batch scan all peers in your local peer list |
+| `--cli "<cmd>"` | Custom `lightning-cli` command (e.g., custom `--lightning-dir`, `sudo`, or Docker) |
+| `-h`, `--help` | Display usage information |
+
+---
+
+## Usage Examples
 
 ```bash
-# Analyze a single node by pubkey
+# Inspect a single node
 ./check-node.sh <NODE_PUBKEY>
 
-# Decode every active feature bit by name
+# Inspect a node and decode every active feature bit
 ./check-node.sh -v <NODE_PUBKEY>
 
-# Batch scan all peers you currently have channels with
+# Audit client diversity across all your channel peers
 ./check-node.sh --channels
 
-# Batch scan all peers in your local peer list (with pubkeys & bit lists)
+# Scan all local peers with full pubkey and bit details
 ./check-node.sh --peers -v
 
-# Use a custom lightning-cli command (Docker, custom datadir, sudo, etc.)
+# Run with a custom lightning-cli path or Docker wrapper
 ./check-node.sh --cli "lightning-cli --lightning-dir=/mnt/hdd/cln" --channels
-
-# Show help
-./check-node.sh --help
 ```
+
+---
 
 ## Example Output
 
-### Single Node (`-v`)
+### Single Node Analysis (`-v`)
 
 ```text
 ==========================================
@@ -78,6 +115,13 @@ Decoded Bits (Req=Mandatory, Opt=Optional):
   - 512   (Req) : option_blake2b [BLAKE2b / XBT]
   - 2023  (Opt) : script_enforced_lease [LND]
 ------------------------------------------
+Signals  :
+  - LND exclusive: script_enforced_lease (bit 2022/2023)
+  - LND exclusive: experimental_accountability (bit 260/261)
+  - LND strong signal: AMP (bit 30/31)
+  - Default LND color (#3399ff)
+  - Delay 80 (LND default)
+------------------------------------------
 Probability:
   - LND     : 100%
 ------------------------------------------
@@ -85,7 +129,7 @@ Verdict  : LND (100% - High confidence)
 ==========================================
 ```
 
-### Batch Channel Scan (`--channels`)
+### Batch Channel Diversity Scan (`--channels`)
 
 ```text
 ======================================================================================
@@ -106,10 +150,14 @@ Channel Peers Scan Summary (3 unique peers | 3 connected):
 ======================================================================================
 ```
 
+---
+
 ## Disclaimer & Limitations
 
-The Lightning Network protocol (BOLT #1 / BOLT #7) intentionally omits a `User-Agent` string. Client identification in this tool is **heuristic and probabilistic**, based on advertised feature bits, default node colors, and default CLTV expiry deltas. Custom configurations, experimental forks, or manually modified metadata can affect detection accuracy.
+> Client identification is **heuristic and probabilistic**. It relies on advertised feature bits, default node colors (e.g., `#3399ff` for LND, first 6 pubkey characters for CLN), and default `cltv_expiry_delta` values. Custom configurations, experimental forks, or manually edited metadata can reduce detection accuracy.
+
+---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Maintained by **PersianLightning**.
