@@ -45,7 +45,7 @@
 مخزن را کلون کنید و دسترسی اجرا به اسکریپت بدهید:
 
 ```bash
-git clone [https://github.com/PersianLightning/cln-peer-inspect.git](https://github.com/PersianLightning/cln-peer-inspect.git)
+git clone https://github.com/PersianLightning/cln-peer-inspect.git
 cd cln-peer-inspect
 chmod +x check-node.sh
 ```

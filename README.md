@@ -45,7 +45,7 @@ The Lightning Network protocol (`BOLT #1` / `BOLT #7`) intentionally omits a `Us
 Clone the repository and make the script executable:
 
 ```bash
-git clone [https://github.com/PersianLightning/cln-peer-inspect.git](https://github.com/PersianLightning/cln-peer-inspect.git)
+git clone https://github.com/PersianLightning/cln-peer-inspect.git
 cd cln-peer-inspect
 chmod +x check-node.sh
 ```
