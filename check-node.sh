@@ -280,8 +280,8 @@ analyze_node() {
         R_CHAIN="BLAKE2b / XBT (option_blake2b bit 513 - Optional)"
         R_SHORT_CHAIN="BLAKE2b/XBT"
     else
-        R_CHAIN="Bitcoin / SHA-256 (No option_blake2b | local net: $LOCAL_NET)"
-        R_SHORT_CHAIN="BTC/SHA256"
+        R_CHAIN="SHA256 / Spamcoin"
+        R_SHORT_CHAIN="Spamcoin"
     fi
 
     if has_any_bit 62 63; then
